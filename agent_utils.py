@@ -10,10 +10,12 @@ def parse_tool_call(text):
     (it may be inside ```json fences).
     Return (name, arguments), or None if the text has no JSON object."""
     start = text.find("{")
-    end = text.find("}")
-    if start == -1 or end == -1:
+    if start == -1 or "}" not in text:
         return None
-    data = json.loads(text[start:end + 1])
+    # Bug 1: text.find("}") stopped at the first "}", which only closes the inner "arguments"
+    # object, so the JSON was cut off and json.loads raised JSONDecodeError.
+    # Fix: raw_decode reads one complete object and ignores any text after it.
+    data, _ = json.JSONDecoder().raw_decode(text[start:])
     return data["name"], data.get("arguments", {})
 
 

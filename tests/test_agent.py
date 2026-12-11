@@ -230,3 +230,13 @@ def test_official_scorecard(use_guardrails, failed):
     with open("data/eval_cases.json", encoding="utf-8") as file:
         report = evals.run_evals(json.load(file), use_guardrails=use_guardrails)
     assert [case["id"] for case in report["cases"] if not case["passed"]] == failed
+
+
+# ---------- agent_utils.py ----------
+# AI-assisted (Claude) - one test for each of the 6 bugs, in the same order as in agent_utils.py
+def test_bug1_parse_tool_call_reads_nested_arguments():
+    text = 'Action: {"name": "get_order", "arguments": {"order_id": "KTS1004"}}'
+    expected = ("get_order", {"order_id": "KTS1004"})
+    assert agent_utils.parse_tool_call(text) == expected
+    assert agent_utils.parse_tool_call("```json\n" + text + "\n``` Done :}") == expected
+    assert agent_utils.parse_tool_call("I will answer directly.") is None
