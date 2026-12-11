@@ -265,3 +265,12 @@ def test_bug5_same_tool_with_other_arguments_is_not_a_repeat():
     assert agent_utils.is_repeated_call(first, second) is False
     assert agent_utils.is_repeated_call(first, dict(first)) is True
     assert agent_utils.is_repeated_call(None, first) is False
+
+
+def test_bug6_estimate_tokens_rounds_up():
+    texts = ["", "abcd", "abcde", "Where is my order KTS1013?"]
+    assert [agent_utils.estimate_tokens(text) for text in texts] == [0, 1, 2, 7]
+
+
+def test_redact_phone_hides_mobile_numbers_only():
+    assert agent_utils.redact_phone("Call 9876543210 or 044-2345678") == "Call XXXXXX3210 or 044-2345678"

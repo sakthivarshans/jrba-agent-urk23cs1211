@@ -1,5 +1,6 @@
 """Helper functions for the Kurinji support agent.
-Written by the previous developer - has bugs."""
+Written by the previous developer. 6 bugs were fixed; each fix is explained next to the code.
+AI-assisted (Claude): the bug fixes and their comments."""
 import json
 import re
 
@@ -56,7 +57,9 @@ def is_repeated_call(previous, current):
 def estimate_tokens(text):
     """Rough token count used for cost limits:
     number of characters / 4, rounded UP. Empty text is 0."""
-    return len(text) // 4
+    # Bug 6: // rounds down, so "abcde" (5 characters) gave 1 token instead of 2.
+    # Fix: adding 3 before dividing by 4 rounds up, and empty text still gives 0.
+    return (len(text) + 3) // 4
 
 
 def redact_phone(text):
