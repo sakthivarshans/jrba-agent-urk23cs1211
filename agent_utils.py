@@ -22,7 +22,11 @@ def parse_tool_call(text):
 def trim_history(messages, max_messages):
     """Keep the system message (always messages[0]) plus the newest
     messages - max_messages in total."""
-    return messages[-max_messages:]
+    # Bug 2: messages[-max_messages:] kept only the newest messages, so a long chat lost the
+    # system message (the agent's rules).
+    # Fix: always keep messages[0] and fill the other max_messages - 1 places with the newest ones.
+    start = max(1, len(messages) - (max_messages - 1))
+    return messages[:1] + messages[start:]
 
 
 def should_stop(step, max_steps, response):

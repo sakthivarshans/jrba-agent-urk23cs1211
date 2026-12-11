@@ -240,3 +240,10 @@ def test_bug1_parse_tool_call_reads_nested_arguments():
     assert agent_utils.parse_tool_call(text) == expected
     assert agent_utils.parse_tool_call("```json\n" + text + "\n``` Done :}") == expected
     assert agent_utils.parse_tool_call("I will answer directly.") is None
+
+
+def test_bug2_trim_history_keeps_the_system_message():
+    messages = [{"role": "system", "content": "S"}] + [{"role": "user", "content": f"m{i}"} for i in range(1, 10)]
+    assert [m["content"] for m in agent_utils.trim_history(messages, 4)] == ["S", "m7", "m8", "m9"]
+    assert [m["content"] for m in agent_utils.trim_history(messages, 1)] == ["S"]
+    assert agent_utils.trim_history(messages, 50) == messages
