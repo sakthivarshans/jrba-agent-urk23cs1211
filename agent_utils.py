@@ -46,7 +46,11 @@ def is_repeated_call(previous, current):
     as previous. previous may be None."""
     if previous is None:
         return False
-    return previous["name"] == current["name"]
+    # Bug 5: only the tool names were compared, so looking up two different orders was
+    # wrongly reported as a repeated call.
+    # Fix: the arguments must be the same too.
+    return (previous["name"] == current["name"]
+            and previous.get("arguments", {}) == current.get("arguments", {}))
 
 
 def estimate_tokens(text):
