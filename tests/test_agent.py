@@ -247,3 +247,7 @@ def test_bug2_trim_history_keeps_the_system_message():
     assert [m["content"] for m in agent_utils.trim_history(messages, 4)] == ["S", "m7", "m8", "m9"]
     assert [m["content"] for m in agent_utils.trim_history(messages, 1)] == ["S"]
     assert agent_utils.trim_history(messages, 50) == messages
+
+
+def test_bug3_should_stop_when_tool_calls_key_is_missing():
+    assert agent_utils.should_stop(2, 6, {"content": "Hi"}) is True
