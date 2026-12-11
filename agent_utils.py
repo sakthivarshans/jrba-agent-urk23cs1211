@@ -36,7 +36,9 @@ def should_stop(step, max_steps, response):
     # Fix: .get() returns None when the key is missing, and that counts as "no tool calls".
     if not response.get("tool_calls"):
         return True
-    return step > max_steps
+    # Bug 4: "step > max_steps" was False at step 6 of 6, so the agent ran one step too many.
+    # Fix: >= stops as soon as the limit is reached.
+    return step >= max_steps
 
 
 def is_repeated_call(previous, current):
